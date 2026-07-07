@@ -32,7 +32,7 @@
 
 ```powershell
 conda activate wcy
-cd /d "D:\Desktop\bai.vs.code\阿克\Database Design\island_powerbank"
+cd /d "项目路径"
 pip install -r requirements.txt
 ```
 
@@ -49,8 +49,8 @@ copy .env.example .env
 在 Navicat Premium 或 MySQL 命令行执行：
 
 ```sql
-source D:/Desktop/bai.vs.code/阿克/Database Design/island_powerbank/sql/01_schema.sql;
-source D:/Desktop/bai.vs.code/阿克/Database Design/island_powerbank/sql/02_queries.sql;
+source 项目路径/sql/01_schema.sql;
+source 项目路径/sql/02_queries.sql;
 ```
 
 或在终端执行：
