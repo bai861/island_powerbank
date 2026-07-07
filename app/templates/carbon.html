@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>碳积分</h1>
+<section class="panel table-wrap">
+  <h2>用户低碳账户</h2>
+  <table>
+    <tr><th>用户</th><th>手机</th><th>积分</th><th>订单数</th><th>总消费</th><th>总减碳</th></tr>
+    {% for row in accounts %}
+    <tr><td>{{ row.real_name }}</td><td>{{ row.phone }}</td><td>{{ row.carbon_points }}</td><td>{{ row.order_count }}</td><td>{{ row.total_fee }}</td><td>{{ row.total_carbon_saved }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+<section class="panel table-wrap">
+  <h2>积分流水</h2>
+  <table>
+    <tr><th>ID</th><th>用户</th><th>订单</th><th>变动</th><th>原因</th><th>时间</th></tr>
+    {% for row in ledger %}
+    <tr><td>{{ row.ledger_id }}</td><td>{{ row.real_name }}</td><td>{{ row.order_id or '-' }}</td><td>{{ row.change_points }}</td><td>{{ row.reason }}</td><td>{{ row.created_at }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

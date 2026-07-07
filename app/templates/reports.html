@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>数据报表</h1>
+<section class="panel table-wrap">
+  <h2>低电量设备视图</h2>
+  <table>
+    <tr><th>编号</th><th>站点</th><th>区域</th><th>电量</th><th>健康</th><th>状态</th><th>最近在线</th></tr>
+    {% for row in low %}
+    <tr><td>{{ row.serial_no }}</td><td>{{ row.station_name }}</td><td>{{ row.island_area }}</td><td>{{ row.battery_level }}%</td><td>{{ row.health_score }}</td><td>{{ row.status }}</td><td>{{ row.last_seen_at }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+<section class="panel table-wrap">
+  <h2>站点运营视图</h2>
+  <table>
+    <tr><th>站点</th><th>区域</th><th>设备</th><th>可租</th><th>均电量</th><th>订单</th><th>收入</th><th>减碳</th></tr>
+    {% for row in operation %}
+    <tr><td>{{ row.station_name }}</td><td>{{ row.island_area }}</td><td>{{ row.device_total }}</td><td>{{ row.rentable_count }}</td><td>{{ row.avg_battery }}</td><td>{{ row.rental_count }}</td><td>{{ row.revenue }}</td><td>{{ row.carbon_saved }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+<section class="panel table-wrap">
+  <h2>每日指标事实表</h2>
+  <table>
+    <tr><th>日期</th><th>站点</th><th>租借</th><th>归还</th><th>收入</th><th>减碳</th></tr>
+    {% for row in daily %}
+    <tr><td>{{ row.metric_date }}</td><td>{{ row.station_name }}</td><td>{{ row.rental_count }}</td><td>{{ row.return_count }}</td><td>{{ row.revenue }}</td><td>{{ row.carbon_saved }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

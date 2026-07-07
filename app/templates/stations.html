@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>站点管理</h1>
+<section class="panel">
+  <form method="post" class="form-grid">
+    <label>站点名称<input name="station_name" required></label>
+    <label>区域<input name="island_area" required></label>
+    <label>详细位置<input name="location_detail" required></label>
+    <label>容量<input name="capacity" type="number" min="1" required></label>
+    <label>负责人<select name="manager_id"><option value="">未指定</option>{% for u in opts.users %}<option value="{{ u.user_id }}">{{ u.real_name }}</option>{% endfor %}</select></label>
+    <label>状态<select name="status"><option>运营中</option><option>维护中</option><option>停用</option></select></label>
+    <button>新增站点</button>
+  </form>
+</section>
+<section class="panel table-wrap">
+  <table>
+    <tr><th>ID</th><th>名称</th><th>区域</th><th>位置</th><th>容量</th><th>当前设备</th><th>可借</th><th>借出中</th><th>低电量</th><th>空槽</th><th>负责人</th><th>状态</th><th>操作</th></tr>
+    {% for row in rows %}
+    <tr>
+      <td>{{ row.station_id }}</td><td>{{ row.station_name }}</td><td>{{ row.island_area }}</td><td>{{ row.location_detail }}</td>
+      <td>{{ row.capacity }}</td><td>{{ row.device_total }}</td><td>{{ row.rentable_count }}</td><td>{{ row.renting_count }}</td><td>{{ row.low_battery_count }}</td><td>{{ row.available_slots }}</td>
+      <td>{{ row.manager_name or '-' }}</td><td><span class="badge">{{ row.status }}</span></td>
+      <td><form class="inline-form" method="post" action="{{ url_for('main.delete_station', station_id=row.station_id) }}"><button class="danger">删除</button></form></td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

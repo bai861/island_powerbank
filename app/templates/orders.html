@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>用户借还</h1>
+    <div class="subtle">借出时系统自动读取设备所在站点，归还时联动目标站点库存、订单、积分和报表</div>
+  </div>
+  <form method="get">
+    <select name="user_id" onchange="this.form.submit()">
+      {% for u in users %}
+      <option value="{{ u.user_id }}" {% if selected_user_id == u.user_id %}selected{% endif %}>{{ u.real_name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<section class="panel">
+  <h2>当前未归还</h2>
+  <div class="table-wrap">
+    <table>
+      <tr><th>订单</th><th>用户</th><th>设备</th><th>借出站点</th><th>借出时间</th><th>归还到</th><th>操作</th></tr>
+      {% for row in current_orders %}
+      <tr>
+        <td>{{ row.order_id }}</td>
+        <td>{{ row.real_name }}</td>
+        <td>{{ row.serial_no }}</td>
+        <td>{{ row.start_station }}</td>
+        <td>{{ row.start_time }}</td>
+        <td>
+          <form method="post" action="{{ url_for('main.finish_order', order_id=row.order_id) }}" class="inline-form">
+            <input type="hidden" name="user_id" value="{{ selected_user_id }}">
+            <select name="end_station_id">
+              {% for s in opts.stations %}
+              <option value="{{ s.station_id }}">{{ s.station_name }}</option>
+              {% endfor %}
+            </select>
+        </td>
+        <td><button class="secondary">归还</button></form></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="subtle">当前用户没有未归还订单</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>按站点借出</h2>
+  {% for station in station_rows %}
+  <div class="borrow-station">
+    <div class="station-title">
+      <strong>{{ station.station_name }}</strong>
+      <span class="badge">当前 {{ station.device_total }} 台</span>
+      <span class="badge">可借 {{ station.rentable_count }} 台</span>
+      <span class="badge {% if station.available_slots == 0 %}bad{% endif %}">空槽 {{ station.available_slots }}</span>
+    </div>
+    <div class="device-grid">
+      {% for p in available_by_station.get(station.station_id, []) %}
+      <form method="post" action="{{ url_for('main.borrow_order') }}" class="device-card">
+        <input type="hidden" name="user_id" value="{{ selected_user_id }}">
+        <input type="hidden" name="powerbank_id" value="{{ p.powerbank_id }}">
+        <div class="device-id">{{ p.serial_no }}</div>
+        <div class="subtle">电量 {{ p.battery_level }}% · 健康 {{ p.health_score }}</div>
+        <button>借出</button>
+      </form>
+      {% else %}
+      <div class="subtle empty-line">该站点暂无可借设备</div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="panel table-wrap">
+  <h2>订单流水</h2>
+  <table>
+    <tr><th>ID</th><th>用户</th><th>设备</th><th>起点</th><th>终点</th><th>开始</th><th>结束</th><th>费用</th><th>减碳</th><th>状态</th></tr>
+    {% for row in history %}
+    <tr>
+      <td>{{ row.order_id }}</td><td>{{ row.real_name }}</td><td>{{ row.serial_no }}</td><td>{{ row.start_station }}</td><td>{{ row.end_station or '-' }}</td>
+      <td>{{ row.start_time }}</td><td>{{ row.end_time or '-' }}</td><td>{{ row.fee }}</td><td>{{ row.carbon_saved }}</td><td><span class="badge">{{ row.status }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

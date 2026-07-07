@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>运营看板</h1>
+    <div class="subtle">所有面板数据均来自 powerbanks、rental_orders 和联动视图</div>
+  </div>
+</div>
+
+<section class="grid">
+  <div class="stat"><div class="label">站点总数</div><div class="value">{{ stats.stations }}</div></div>
+  <div class="stat"><div class="label">设备总数</div><div class="value">{{ stats.devices }}</div></div>
+  <div class="stat"><div class="label">在站设备</div><div class="value">{{ stats.in_station }}</div></div>
+  <div class="stat"><div class="label">租借中</div><div class="value">{{ stats.renting }}</div></div>
+  <div class="stat"><div class="label">今日订单</div><div class="value">{{ stats.today_orders }}</div></div>
+  <div class="stat"><div class="label">低电量设备</div><div class="value">{{ stats.low_battery }}</div></div>
+</section>
+
+<section class="panel">
+  <h2>站点实时库存</h2>
+  <div class="table-wrap">
+    <table>
+      <tr><th>站点</th><th>区域</th><th>容量</th><th>当前设备</th><th>可借</th><th>借出中</th><th>低电量</th><th>空槽</th><th>均电量</th><th>累计借出</th><th>累计归还</th></tr>
+      {% for row in stations %}
+      <tr>
+        <td>{{ row.station_name }}</td><td>{{ row.island_area }}</td><td>{{ row.capacity }}</td>
+        <td>{{ row.device_total }}</td><td>{{ row.rentable_count }}</td><td>{{ row.renting_count }}</td><td>{{ row.low_battery_count }}</td><td>{{ row.available_slots }}</td>
+        <td>{{ row.avg_battery or 0 }}%</td><td>{{ row.rental_count }}</td><td>{{ row.return_count }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>运营告警</h2>
+  <div class="table-wrap">
+    <table>
+      <tr><th>级别</th><th>类型</th><th>站点</th><th>设备</th><th>内容</th><th>时间</th></tr>
+      {% for row in alerts %}
+      <tr>
+        <td><span class="badge {% if row.alert_level == '严重' %}bad{% elif row.alert_level == '一般' %}warn{% endif %}">{{ row.alert_level }}</span></td>
+        <td>{{ row.alert_type }}</td><td>{{ row.station_name or '-' }}</td><td>{{ row.serial_no or '-' }}</td>
+        <td>{{ row.message }}</td><td>{{ row.created_at }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</section>
+{% endblock %}

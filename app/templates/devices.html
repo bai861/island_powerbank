@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="topbar">
+  <h1>设备管理</h1>
+  <form method="get"><select name="status" onchange="this.form.submit()"><option value="">全部状态</option>{% for s in ['可租借','租借中','低电量','维修中','报废'] %}<option value="{{ s }}" {% if status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></form>
+</div>
+<section class="panel">
+  <form method="post" class="form-grid">
+    <label>设备编号<input name="serial_no" required></label>
+    <label>所属站点<select name="station_id"><option value="">无站点</option>{% for s in opts.stations %}<option value="{{ s.station_id }}">{{ s.station_name }}</option>{% endfor %}</select></label>
+    <label>电量<input name="battery_level" type="number" min="0" max="100" value="100" required></label>
+    <label>健康分<input name="health_score" type="number" min="0" max="100" value="100" required></label>
+    <label>状态<select name="status">{% for s in ['可租借','租借中','低电量','维修中','报废'] %}<option>{{ s }}</option>{% endfor %}</select></label>
+    <label>采购日期<input name="purchase_date" type="date" required></label>
+    <button>新增设备</button>
+  </form>
+</section>
+<section class="panel table-wrap">
+  <table>
+    <tr><th>ID</th><th>编号</th><th>站点</th><th>电量</th><th>健康</th><th>状态</th><th>采购日期</th><th>最近在线</th></tr>
+    {% for row in rows %}
+    <tr>
+      <td>{{ row.powerbank_id }}</td><td>{{ row.serial_no }}</td><td>{{ row.station_name or '-' }}</td>
+      <td>{{ row.battery_level }}%</td><td>{{ row.health_score }}</td>
+      <td><span class="badge {% if row.status in ['低电量','维修中'] %}warn{% endif %}">{{ row.status }}</span></td>
+      <td>{{ row.purchase_date }}</td><td>{{ row.last_seen_at }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

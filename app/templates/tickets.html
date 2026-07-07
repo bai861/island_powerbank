@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>巡检工单</h1>
+<section class="panel">
+  <form method="post" class="form-grid">
+    <label>设备<select name="powerbank_id">{% for p in opts.powerbanks %}<option value="{{ p.powerbank_id }}">{{ p.serial_no }} - {{ p.status }}</option>{% endfor %}</select></label>
+    <label>上报人<select name="reporter_id">{% for u in opts.users %}<option value="{{ u.user_id }}">{{ u.real_name }}</option>{% endfor %}</select></label>
+    <label>故障类型<select name="fault_type">{% for f in ['电量异常','外壳破损','无法归还','离线','其他'] %}<option>{{ f }}</option>{% endfor %}</select></label>
+    <label>优先级<select name="priority">{% for p in ['低','中','高','紧急'] %}<option>{{ p }}</option>{% endfor %}</select></label>
+    <label>描述<textarea name="description" required></textarea></label>
+    <button>创建工单</button>
+  </form>
+</section>
+<section class="panel table-wrap">
+  <table>
+    <tr><th>ID</th><th>设备</th><th>站点</th><th>上报人</th><th>类型</th><th>优先级</th><th>状态</th><th>描述</th><th>创建时间</th><th>操作</th></tr>
+    {% for row in rows %}
+    <tr>
+      <td>{{ row.ticket_id }}</td><td>{{ row.serial_no }}</td><td>{{ row.station_name }}</td><td>{{ row.reporter }}</td><td>{{ row.fault_type }}</td>
+      <td><span class="badge {% if row.priority in ['高','紧急'] %}bad{% endif %}">{{ row.priority }}</span></td><td>{{ row.status }}</td>
+      <td>{{ row.description }}</td><td>{{ row.created_at }}</td>
+      <td>{% if row.status != '已完成' %}<form method="post" action="{{ url_for('main.finish_ticket', ticket_id=row.ticket_id) }}"><button class="secondary">完成</button></form>{% else %}-{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}
